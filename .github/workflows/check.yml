@@ -1,0 +1,36 @@
+name: check
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  packs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: pip install numpy pillow
+      - run: python3 -m unittest discover -s tests
+      - name: Check and preview every pack
+        run: |
+          status=0
+          for pack in examples/*/ packs/*/; do
+            [ -f "$pack/pack.json" ] || continue
+            echo "== $pack"
+            python3 -m crowpack check "$pack" || { status=1; continue; }
+            python3 -m crowpack preview "$pack" -o "previews/$(basename "$pack")" || status=1
+          done
+          exit $status
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: previews
+          path: previews
+          if-no-files-found: ignore

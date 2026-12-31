@@ -1,0 +1,66 @@
+{
+  "format": "com.crowtech.crowdraw.pack",
+  "formatVersion": 1,
+  "id": "example.rosette",
+  "version": "1.0.0",
+  "name": "Rosette",
+  "summary": "A drawing made from a formula, with three sliders.",
+  "author": {
+    "name": "Crow Tech",
+    "url": "https://crow.sg/apps/crowdraw/"
+  },
+  "licence": "CC0-1.0",
+  "minAppVersion": "2.8.0",
+  "category": "tools",
+  "tags": [
+    "example"
+  ],
+  "contents": {
+    "generators": [
+      {
+        "id": "rosette",
+        "name": "Rosette",
+        "controls": [
+          {
+            "id": "petals",
+            "name": "Petals",
+            "min": 3,
+            "max": 24,
+            "default": 8,
+            "step": 1
+          },
+          {
+            "id": "depth",
+            "name": "Depth",
+            "min": 0,
+            "max": 0.6,
+            "default": 0.25
+          },
+          {
+            "id": "rings",
+            "name": "Rings",
+            "min": 1,
+            "max": 12,
+            "default": 5,
+            "step": 1
+          }
+        ],
+        "paths": [
+          {
+            "repeat": "rings",
+            "points": "petals * 24",
+            "closed": true,
+            "let": [
+              [
+                "r",
+                "(i + 1) / rings * (1 - depth * (0.5 + 0.5 * cos(petals * t * tau)))"
+              ]
+            ],
+            "x": "r * cos(t * tau)",
+            "y": "r * sin(t * tau)"
+          }
+        ]
+      }
+    ]
+  }
+}

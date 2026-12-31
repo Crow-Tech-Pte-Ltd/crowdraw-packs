@@ -1,0 +1,4 @@
+__pycache__/
+*.crowpack
+previe*/
+.DS_Store

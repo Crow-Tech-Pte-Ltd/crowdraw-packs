@@ -1,0 +1,36 @@
+{
+  "format": "com.crowtech.crowdraw.pack",
+  "formatVersion": 1,
+  "id": "example.line-repeat",
+  "version": "1.0.0",
+  "name": "Line repeat",
+  "summary": "A stitched line that joins itself along a stroke.",
+  "author": {
+    "name": "Crow Tech",
+    "url": "https://crow.sg/apps/crowdraw/"
+  },
+  "licence": "CC0-1.0",
+  "minAppVersion": "2.8.0",
+  "category": "craft",
+  "tags": [
+    "example"
+  ],
+  "contents": {
+    "brushes": [
+      {
+        "id": "stitched-line",
+        "name": "Stitched line",
+        "shapeTexture": "tips/dash.png",
+        "rotationMode": "followStroke",
+        "startsAlongStroke": true,
+        "spacing": 0.8,
+        "pressureSize": 0,
+        "minSize": 8,
+        "maxSize": 160,
+        "defaultSize": 0.45,
+        "accumulation": "max",
+        "notes": "The dash is 0.6 of the tip and the gap 0.2, so the spacing is 0.8."
+      }
+    ]
+  }
+}

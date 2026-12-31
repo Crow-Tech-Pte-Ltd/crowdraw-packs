@@ -1,0 +1,40 @@
+{
+  "format": "com.crowtech.crowdraw.pack",
+  "formatVersion": 1,
+  "id": "example.leaf-scatter",
+  "version": "1.0.0",
+  "name": "Leaf scatter",
+  "summary": "Four leaves, picked at random and turned as they fall.",
+  "author": {
+    "name": "Crow Tech",
+    "url": "https://crow.sg/apps/crowdraw/"
+  },
+  "licence": "CC0-1.0",
+  "minAppVersion": "2.8.0",
+  "category": "botanical",
+  "tags": [
+    "example"
+  ],
+  "contents": {
+    "brushes": [
+      {
+        "id": "leaf-scatter",
+        "name": "Leaf scatter",
+        "shapeTexture": "tips/leaves.png",
+        "tipFrames": 4,
+        "tipOrder": "random",
+        "rotationMode": "random",
+        "spacing": 0.45,
+        "scatter": 0.7,
+        "sizeJitter": 0.4,
+        "randomFlip": true,
+        "brightnessJitter": 0.15,
+        "minSize": 10,
+        "maxSize": 260,
+        "defaultSize": 0.45,
+        "pressureSize": 0.5,
+        "notes": "A strip of four tips keeps a scatter from looking like one stamp."
+      }
+    ]
+  }
+}

@@ -1,0 +1,1665 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CrowDraw pack manifest",
+  "description": "The pack.json file at the root of a format 1 CrowDraw pack.",
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "com.crowtech.crowdraw.pack",
+      "description": "CrowDraw's pack format identifier."
+    },
+    "formatVersion": {
+      "type": "integer",
+      "const": 1,
+      "description": "Pack format version."
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{1,29}\\.[a-z0-9][a-z0-9-]{1,49}$",
+      "description": "Permanent publisher.pack identifier. Crow Tech reserves crowdraw."
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "description": "Version in major.minor.patch form."
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "Name shown to the artist."
+    },
+    "summary": {
+      "type": "string",
+      "maxLength": 120,
+      "description": "One-line description for the pack catalogue."
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 2000,
+      "description": "Long description for the pack page."
+    },
+    "author": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "description": "Name and optional website of the author."
+    },
+    "licence": {
+      "type": "string",
+      "minLength": 1,
+      "description": "An SPDX licence identifier or CrowDraw-Pack-1.0."
+    },
+    "minAppVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "description": "Version in major.minor.patch form."
+    },
+    "category": {
+      "enum": [
+        "fashion",
+        "sketch-ink",
+        "paint",
+        "texture",
+        "botanical",
+        "nature",
+        "people",
+        "comics",
+        "lettering",
+        "ornament",
+        "architecture",
+        "craft",
+        "effects",
+        "colour",
+        "templates",
+        "tools",
+        "other"
+      ]
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 0,
+      "description": "Search tags for the catalogue."
+    },
+    "cover": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Optional 3:2 PNG cover, at least 900 by 600 pixels."
+    },
+    "contents": {
+      "type": "object",
+      "properties": {
+        "brushes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/brushes"
+          },
+          "minItems": 0,
+          "maxItems": 400
+        },
+        "patterns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/patterns"
+          },
+          "minItems": 0,
+          "maxItems": 400
+        },
+        "palettes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/palettes"
+          },
+          "minItems": 0,
+          "maxItems": 400
+        },
+        "gradients": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/gradients"
+          },
+          "minItems": 0,
+          "maxItems": 400
+        },
+        "shapes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/shapes"
+          },
+          "minItems": 0,
+          "maxItems": 400
+        },
+        "stickers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/stickers"
+          },
+          "minItems": 0,
+          "maxItems": 400
+        },
+        "templates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/templates"
+          },
+          "minItems": 0,
+          "maxItems": 400
+        },
+        "looks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/looks"
+          },
+          "minItems": 0,
+          "maxItems": 400
+        },
+        "generators": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/generators"
+          },
+          "minItems": 0,
+          "maxItems": 400
+        },
+        "prompts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/prompts"
+          },
+          "minItems": 0,
+          "maxItems": 400
+        }
+      },
+      "description": "Items grouped by kind."
+    }
+  },
+  "required": [
+    "format",
+    "formatVersion",
+    "id",
+    "version",
+    "name",
+    "licence",
+    "contents"
+  ],
+  "$defs": {
+    "brushes": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,59}$",
+          "description": "Permanent identifier unique within this kind."
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Name shown to the artist."
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Category assigned to the brush.",
+          "default": "Custom"
+        },
+        "author": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Author shown in Brush Studio.",
+          "default": "CrowDraw"
+        },
+        "isBuiltin": {
+          "type": "boolean",
+          "description": "Marks a stock preset in the app.",
+          "default": false
+        },
+        "shapeTexture": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Tip PNG path or stock shape name. Omit for a procedural tip."
+        },
+        "tip": {
+          "enum": [
+            "round",
+            "square"
+          ],
+          "description": "Procedural tip shape.",
+          "default": "round"
+        },
+        "tipStyle": {
+          "enum": [
+            "tint",
+            "shaded",
+            "colour"
+          ],
+          "description": "Use the drawing colour, light it with green-channel shading, or use the tip's own RGBA.",
+          "default": "tint"
+        },
+        "tipFrames": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16,
+          "description": "Number of square frames across the tip strip.",
+          "default": 1
+        },
+        "tipOrder": {
+          "enum": [
+            "random",
+            "sequence"
+          ],
+          "description": "Choose frames at random or cycle from the first frame.",
+          "default": "random"
+        },
+        "hardness": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Fraction of the round tip with a solid centre.",
+          "default": 1
+        },
+        "roundness": {
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 1,
+          "description": "Tip height as a fraction of its width.",
+          "default": 1
+        },
+        "shapeAngle": {
+          "type": "number",
+          "minimum": -360,
+          "maximum": 360,
+          "description": "Base tip angle in degrees.",
+          "default": 0
+        },
+        "rotationMode": {
+          "enum": [
+            "fixed",
+            "followStroke",
+            "azimuth",
+            "random"
+          ],
+          "description": "Set the orientation from the canvas, stroke, Pencil or random angle.",
+          "default": "fixed"
+        },
+        "startsAlongStroke": {
+          "type": "boolean",
+          "description": "Orient the first dab once the stroke direction is known."
+        },
+        "rotationJitter": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Random rotation up to 180 degrees either way at full strength.",
+          "default": 0
+        },
+        "shapeInvert": {
+          "type": "boolean",
+          "description": "Invert the coverage of a textured tip.",
+          "default": false
+        },
+        "randomFlip": {
+          "type": "boolean",
+          "description": "Randomly mirror the tip on each axis.",
+          "default": false
+        },
+        "stampCount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16,
+          "description": "Number of impressions at each dab position.",
+          "default": 1
+        },
+        "stampCountJitter": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Random variation in the number of impressions.",
+          "default": 0
+        },
+        "grainTexture": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Greyscale grain PNG path or stock grain name."
+        },
+        "grainMode": {
+          "enum": [
+            "moving",
+            "texturized"
+          ],
+          "description": "Carry the grain with each dab or anchor it to the canvas.",
+          "default": "texturized"
+        },
+        "grainScale": {
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 20,
+          "description": "Scale of the grain tile.",
+          "default": 1
+        },
+        "grainDepth": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Strength of the grain's effect.",
+          "default": 1
+        },
+        "grainContrast": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5,
+          "description": "Contrast of the grain.",
+          "default": 1
+        },
+        "grainBrightness": {
+          "type": "number",
+          "minimum": -1,
+          "maximum": 1,
+          "description": "Lighten or darken the grain.",
+          "default": 0
+        },
+        "grainRandomOffset": {
+          "type": "boolean",
+          "description": "Give each moving grain impression a random offset.",
+          "default": false
+        },
+        "grainBlend": {
+          "enum": [
+            "multiply",
+            "height"
+          ],
+          "description": "Multiply coverage by the grain or treat it as paper height.",
+          "default": "multiply"
+        },
+        "grainFollowsSize": {
+          "type": "boolean",
+          "description": "Express moving grain scale relative to the dab diameter.",
+          "default": false
+        },
+        "spacing": {
+          "type": "number",
+          "minimum": 0.005,
+          "maximum": 10,
+          "description": "Distance between dabs, as a fraction of the diameter.",
+          "default": 0.08
+        },
+        "spacingJitter": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Random variation in spacing.",
+          "default": 0
+        },
+        "scatter": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20,
+          "description": "Sideways scatter in dab diameters.",
+          "default": 0
+        },
+        "streamline": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Smooth the input into a flowing path.",
+          "default": 0.25
+        },
+        "stabilization": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Average incoming points to steady the stroke.",
+          "default": 0
+        },
+        "accumulation": {
+          "enum": [
+            "over",
+            "max"
+          ],
+          "description": "Build up overlapping dabs or keep maximum coverage.",
+          "default": "over"
+        },
+        "falloff": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Fade the stroke as distance increases.",
+          "default": 0
+        },
+        "pixelSnap": {
+          "type": "boolean",
+          "description": "Snap dabs to whole pixels and use hard edges.",
+          "default": false
+        },
+        "taperStart": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20,
+          "description": "Touch stroke start taper in dab diameters.",
+          "default": 0
+        },
+        "taperEnd": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20,
+          "description": "Touch stroke end taper in dab diameters.",
+          "default": 0
+        },
+        "pencilTaperStart": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20,
+          "description": "Pencil stroke start taper in dab diameters.",
+          "default": 0
+        },
+        "pencilTaperEnd": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20,
+          "description": "Pencil stroke end taper in dab diameters.",
+          "default": 0
+        },
+        "taperSize": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "How much the taper narrows the tip.",
+          "default": 1
+        },
+        "taperOpacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "How much the taper fades the tip.",
+          "default": 0
+        },
+        "pencilTaper": {
+          "type": "boolean",
+          "description": "Use touch taper lengths on Pencil strokes when both Pencil lengths are zero.",
+          "default": false
+        },
+        "minSize": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 2000,
+          "description": "Smallest brush diameter in pixels.",
+          "default": 1
+        },
+        "maxSize": {
+          "type": "number",
+          "minimum": 0.6,
+          "maximum": 4000,
+          "description": "Largest brush diameter in pixels, at least minSize + 0.5.",
+          "default": 120
+        },
+        "defaultSize": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Initial size slider position.",
+          "default": 0.25
+        },
+        "defaultOpacity": {
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 1,
+          "description": "Initial opacity slider position.",
+          "default": 1
+        },
+        "flow": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Amount of paint deposited by each dab.",
+          "default": 1
+        },
+        "pressureSize": {
+          "type": "number",
+          "minimum": -1,
+          "maximum": 1,
+          "description": "How pressure changes the dab diameter.",
+          "default": 0.8
+        },
+        "pressureOpacity": {
+          "type": "number",
+          "minimum": -1,
+          "maximum": 1,
+          "description": "How pressure changes opacity.",
+          "default": 0
+        },
+        "pressureFlow": {
+          "type": "number",
+          "minimum": -1,
+          "maximum": 1,
+          "description": "How pressure changes paint deposition.",
+          "default": 0
+        },
+        "pressureHardness": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Soften the procedural edge at lighter pressure.",
+          "default": 0
+        },
+        "pressureGamma": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 5,
+          "description": "Exponent applied to pressure before brush dynamics.",
+          "default": 1
+        },
+        "tiltSize": {
+          "type": "number",
+          "minimum": -1,
+          "maximum": 1,
+          "description": "How Pencil tilt changes the dab diameter.",
+          "default": 0
+        },
+        "tiltOpacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "How much Pencil tilt reduces opacity.",
+          "default": 0
+        },
+        "tiltFlatten": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "How much Pencil tilt widens and flattens the dab along its azimuth.",
+          "default": 0
+        },
+        "speedSize": {
+          "type": "number",
+          "minimum": -1,
+          "maximum": 1,
+          "description": "How speed changes dab diameter.",
+          "default": 0
+        },
+        "speedOpacity": {
+          "type": "number",
+          "minimum": -1,
+          "maximum": 1,
+          "description": "How speed changes opacity.",
+          "default": 0
+        },
+        "sizeJitter": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Random variation in dab diameter.",
+          "default": 0
+        },
+        "opacityJitter": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Random reduction in dab opacity.",
+          "default": 0
+        },
+        "hueJitter": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Random hue variation per dab.",
+          "default": 0
+        },
+        "saturationJitter": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Random saturation variation per dab.",
+          "default": 0
+        },
+        "brightnessJitter": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Random brightness variation per dab.",
+          "default": 0
+        },
+        "strokeHueJitter": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Random hue variation per stroke.",
+          "default": 0
+        },
+        "strokeSaturationJitter": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Random saturation variation per stroke.",
+          "default": 0
+        },
+        "strokeBrightnessJitter": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Random brightness variation per stroke.",
+          "default": 0
+        },
+        "wetMix": {
+          "type": "boolean",
+          "description": "Pick up and mix paint already on the canvas.",
+          "default": false
+        },
+        "dilution": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Water added to wet paint.",
+          "default": 0
+        },
+        "charge": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Fresh paint carried by the wet brush.",
+          "default": 1
+        },
+        "pull": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "How much existing paint the wet brush drags.",
+          "default": 0.5
+        },
+        "attack": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Amount of wet paint deposited per dab.",
+          "default": 0.8
+        },
+        "grade": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "How much pressure replenishes fresh paint.",
+          "default": 0
+        },
+        "wetnessJitter": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Random variation in wetness per dab.",
+          "default": 0
+        },
+        "smudgeCarry": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "How far the smudge brush carries paint.",
+          "default": 0.25
+        },
+        "blendMode": {
+          "enum": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25
+          ],
+          "description": "Brush blend mode as a numeric index. See the index below.",
+          "default": 0
+        },
+        "edgeWidth": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.25,
+          "description": "Width of the stroke edge as a fraction of the initial diameter."
+        },
+        "edgeInterior": {
+          "enum": [
+            "paper",
+            "clear",
+            "brushColour"
+          ],
+          "description": "Fill of the outlined stroke interior.",
+          "default": "paper"
+        },
+        "edgeBurn": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Darkening applied to the stroke edge.",
+          "default": 0.6
+        },
+        "edgeStyle": {
+          "enum": [
+            "smooth",
+            "grit",
+            "broken",
+            "flick"
+          ],
+          "description": "Texture along the stroke edge.",
+          "default": "smooth"
+        },
+        "importedDynamics": {
+          "$ref": "#/$defs/importedDynamics",
+          "description": "Optional controls for imported brush dynamics."
+        },
+        "importedInfo": {
+          "$ref": "#/$defs/importedInfo",
+          "description": "Optional details of a brush conversion."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Notes shown in Brush Studio.",
+          "default": ""
+        },
+        "created": {
+          "type": "number",
+          "description": "Creation date in seconds since 1 January 2001 UTC."
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "description": "A brush preset with optional tip and grain files."
+    },
+    "patterns": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,59}$",
+          "description": "Permanent identifier unique within this kind."
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Name shown to the artist."
+        },
+        "image": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Seamless PNG tile."
+        },
+        "colours": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^#[a-fA-F0-9]{6}$",
+            "description": "An RGB colour in #RRGGBB notation."
+          },
+          "minItems": 2,
+          "maxItems": 4,
+          "description": "Tone map colours, starting with the background."
+        },
+        "material": {
+          "type": "boolean",
+          "description": "Show this pattern under Materials."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "image"
+      ],
+      "description": "A repeating pattern or material."
+    },
+    "palettes": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,59}$",
+          "description": "Permanent identifier unique within this kind."
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Name shown to the artist."
+        },
+        "colours": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^#[a-fA-F0-9]{6}$",
+            "description": "An RGB colour in #RRGGBB notation."
+          },
+          "minItems": 2,
+          "maxItems": 30
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "colours"
+      ],
+      "description": "An ordered set of swatches."
+    },
+    "gradients": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,59}$",
+          "description": "Permanent identifier unique within this kind."
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Name shown to the artist."
+        },
+        "stops": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "at": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1,
+                "description": "Position along the gradient from 0 to 1."
+              },
+              "colour": {
+                "type": "string",
+                "pattern": "^#[a-fA-F0-9]{6}$",
+                "description": "An RGB colour in #RRGGBB notation."
+              }
+            },
+            "required": [
+              "at",
+              "colour"
+            ]
+          },
+          "minItems": 2,
+          "maxItems": 12,
+          "description": "Two to twelve stops in position order."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "stops"
+      ],
+      "description": "An ordered gradient map."
+    },
+    "shapes": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,59}$",
+          "description": "Permanent identifier unique within this kind."
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Name shown to the artist."
+        },
+        "svg": {
+          "type": "string",
+          "minLength": 1,
+          "description": "File path relative to the pack root."
+        },
+        "tint": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "svg"
+      ],
+      "description": "An editable vector drawing."
+    },
+    "stickers": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,59}$",
+          "description": "Permanent identifier unique within this kind."
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Name shown to the artist."
+        },
+        "image": {
+          "type": "string",
+          "minLength": 1,
+          "description": "File path relative to the pack root."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "image"
+      ],
+      "description": "A PNG with transparency."
+    },
+    "templates": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,59}$",
+          "description": "Permanent identifier unique within this kind."
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Name shown to the artist."
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 16,
+          "maximum": 16384,
+          "description": "Canvas width in pixels."
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 16,
+          "maximum": 16384,
+          "description": "Canvas height in pixels."
+        },
+        "dpi": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Print resolution in dots per inch."
+        },
+        "background": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$",
+          "description": "Canvas background colour."
+        },
+        "layers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Name of the layer shown in the Layers panel."
+              },
+              "svg": {
+                "type": "string",
+                "minLength": 1,
+                "description": "SVG fitted to the canvas."
+              },
+              "image": {
+                "type": "string",
+                "minLength": 1,
+                "description": "PNG fitted to the canvas."
+              },
+              "opacity": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1,
+                "description": "Layer opacity."
+              },
+              "blend": {
+                "enum": [
+                  "normal",
+                  "multiply",
+                  "darken",
+                  "colorBurn",
+                  "linearBurn",
+                  "darkerColor",
+                  "lighten",
+                  "screen",
+                  "colorDodge",
+                  "add",
+                  "lighterColor",
+                  "overlay",
+                  "softLight",
+                  "hardLight",
+                  "vividLight",
+                  "linearLight",
+                  "pinLight",
+                  "hardMix",
+                  "difference",
+                  "exclusion",
+                  "subtract",
+                  "divide",
+                  "hue",
+                  "saturation",
+                  "color",
+                  "luminosity"
+                ],
+                "description": "Blend mode for the layer."
+              },
+              "locked": {
+                "type": "boolean",
+                "description": "Lock the layer for drawing."
+              },
+              "reference": {
+                "type": "boolean",
+                "description": "Use this layer as the template reference."
+              },
+              "vector": {
+                "type": "boolean",
+                "description": "Keep the SVG editable."
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "not": {
+              "required": [
+                "svg",
+                "image"
+              ]
+            }
+          },
+          "minItems": 1,
+          "maxItems": 24,
+          "description": "Layers in bottom-to-top order."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "width",
+        "height",
+        "layers"
+      ],
+      "description": "A canvas with layers in bottom-to-top order."
+    },
+    "looks": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,59}$",
+          "description": "Permanent identifier unique within this kind."
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Name shown to the artist."
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "adjust": {
+                "enum": [
+                  "hueSaturationBrightness",
+                  "colorBalance",
+                  "curves",
+                  "gradientMap",
+                  "gaussianBlur",
+                  "motionBlur",
+                  "perspectiveBlur",
+                  "sharpen",
+                  "noise",
+                  "bloom",
+                  "glitch",
+                  "halftone",
+                  "chromaticAberration",
+                  "invert",
+                  "posterize",
+                  "threshold",
+                  "vignette"
+                ]
+              },
+              "amount": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "hue": {
+                "type": "number",
+                "minimum": -1,
+                "maximum": 1
+              },
+              "saturation": {
+                "type": "number",
+                "minimum": -1,
+                "maximum": 1
+              },
+              "brightness": {
+                "type": "number",
+                "minimum": -1,
+                "maximum": 1
+              },
+              "shadows": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "midtones": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "highlights": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "preserveLuminosity": {
+                "type": "boolean"
+              },
+              "master": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "minItems": 2,
+                "maxItems": 16
+              },
+              "red": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "minItems": 2,
+                "maxItems": 16
+              },
+              "green": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "minItems": 2,
+                "maxItems": 16
+              },
+              "blue": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "minItems": 2,
+                "maxItems": 16
+              },
+              "gradient": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "at": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1,
+                      "description": "Position along the gradient from 0 to 1."
+                    },
+                    "colour": {
+                      "type": "string",
+                      "pattern": "^#[a-fA-F0-9]{6}$",
+                      "description": "An RGB colour in #RRGGBB notation."
+                    }
+                  },
+                  "required": [
+                    "at",
+                    "colour"
+                  ]
+                },
+                "minItems": 2,
+                "maxItems": 12,
+                "description": "Two to twelve stops in position order."
+              },
+              "angle": {
+                "type": "number"
+              },
+              "noiseStyle": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2
+              },
+              "noiseColor": {
+                "type": "boolean"
+              },
+              "noiseScale": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "noiseOctaves": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "noiseTurbulence": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "bloomTransition": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "bloomSize": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "bloomBurn": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "vignetteSize": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "vignetteSoftness": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "chromaticFalloff": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "glitchStyle": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3
+              },
+              "halftoneStyle": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2
+              }
+            },
+            "required": [
+              "adjust"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 8
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "steps"
+      ],
+      "description": "A sequence of adjustments applied as one edit."
+    },
+    "generators": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,59}$",
+          "description": "Permanent identifier unique within this kind."
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Name shown to the artist."
+        },
+        "controls": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-zA-Z0-9]{0,15}$",
+                "description": "Variable name used in formulas."
+              },
+              "name": {
+                "type": "string",
+                "description": "Slider label shown to the artist."
+              },
+              "min": {
+                "type": "number",
+                "description": "Smallest control value."
+              },
+              "max": {
+                "type": "number",
+                "description": "Largest control value."
+              },
+              "default": {
+                "type": "number",
+                "description": "Initial value, between min and max."
+              },
+              "step": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "description": "Optional slider increment."
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "min",
+              "max",
+              "default"
+            ]
+          },
+          "minItems": 0,
+          "maxItems": 8
+        },
+        "paths": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "repeat": {
+                "type": "string",
+                "maxLength": 2000,
+                "minLength": 1,
+                "description": "Number of copies. Defaults to 1."
+              },
+              "points": {
+                "type": "string",
+                "maxLength": 2000,
+                "minLength": 1,
+                "description": "Number of points per copy, from 2 to 5000."
+              },
+              "closed": {
+                "type": "boolean",
+                "description": "Join the final point to the first."
+              },
+              "fill": {
+                "type": "boolean",
+                "description": "Fill the interior of the path."
+              },
+              "smooth": {
+                "type": "boolean",
+                "description": "Draw a smooth curve through the points. Defaults to true."
+              },
+              "let": {
+                "type": "array",
+                "description": "Intermediate values declared as ordered name and formula pairs.",
+                "items": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "string",
+                      "pattern": "^[a-zA-Z_][a-zA-Z0-9_]*$"
+                    },
+                    {
+                      "type": "string",
+                      "maxLength": 2000,
+                      "minLength": 1,
+                      "description": "A CrowDraw formula evaluated with the generator's variables."
+                    }
+                  ],
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              },
+              "x": {
+                "type": "string",
+                "maxLength": 2000,
+                "minLength": 1,
+                "description": "Horizontal point coordinate in the drawing area."
+              },
+              "y": {
+                "type": "string",
+                "maxLength": 2000,
+                "minLength": 1,
+                "description": "Vertical point coordinate, increasing downwards."
+              },
+              "width": {
+                "type": "string",
+                "maxLength": 2000,
+                "minLength": 1,
+                "description": "Line width multiplier evaluated at the start of each copy."
+              },
+              "when": {
+                "type": "string",
+                "maxLength": 2000,
+                "minLength": 1,
+                "description": "Draw the copy when this expression is nonzero."
+              }
+            },
+            "required": [
+              "points",
+              "x",
+              "y"
+            ]
+          },
+          "minItems": 0,
+          "maxItems": 16
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "controls",
+        "paths"
+      ],
+      "description": "A parameterised drawing defined by formulas."
+    },
+    "prompts": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,59}$",
+          "description": "Permanent identifier unique within this kind."
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Name shown to the artist."
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "aspect": {
+          "enum": [
+            "square",
+            "portrait",
+            "landscape"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "text"
+      ],
+      "description": "A drawing idea."
+    },
+    "importedDynamics": {
+      "type": "object",
+      "properties": {
+        "minOpacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Lower limit of the opacity slider."
+        },
+        "maxOpacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Upper opacity limit, at least minOpacity."
+        },
+        "pencilTaperSize": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Pencil-only override for taper size."
+        },
+        "pencilTaperOpacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Pencil-only override for taper opacity."
+        },
+        "longitudinalScatter": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20,
+          "description": "Random offset along the stroke, in dab diameters."
+        },
+        "speedSpacing": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 4,
+          "description": "Increase in spacing at high speed."
+        },
+        "followStroke": {
+          "type": "number",
+          "minimum": -1,
+          "maximum": 1,
+          "description": "Multiplier for the stroke direction angle."
+        },
+        "pencilAzimuth": {
+          "type": "boolean",
+          "description": "Use imported Pencil rotation behaviour when set."
+        },
+        "pencilRoll": {
+          "type": "boolean",
+          "description": "Add barrel roll in imported azimuth mode."
+        },
+        "strokeRotationJitter": {
+          "type": "boolean",
+          "description": "Rotate the whole stroke by a random angle."
+        },
+        "flipX": {
+          "type": "boolean",
+          "description": "Override randomFlip horizontally."
+        },
+        "flipY": {
+          "type": "boolean",
+          "description": "Override randomFlip vertically."
+        },
+        "countJittersDown": {
+          "type": "boolean",
+          "description": "Subtract rather than add the stamp count variation."
+        },
+        "speedUsesFullRange": {
+          "type": "boolean",
+          "description": "Map positive speed dynamics over the full response range."
+        },
+        "fixedGrainOffset": {
+          "type": "boolean",
+          "description": "Start each stroke's moving grain at the origin."
+        }
+      }
+    },
+    "importedInfo": {
+      "type": "object",
+      "properties": {
+        "substitutions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "minItems": 0,
+          "maxItems": 6,
+          "description": "Visible substitutions recorded during import.",
+          "default": []
+        },
+        "adjustments": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "minItems": 0,
+          "maxItems": 12,
+          "description": "Conversion notes shown in Brush Studio."
+        },
+        "omittedSettings": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1024,
+          "description": "Number of settings omitted during import."
+        },
+        "omittedGroups": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "minItems": 0,
+          "maxItems": 8,
+          "description": "Groups omitted during import."
+        }
+      },
+      "required": [
+        "substitutions",
+        "adjustments",
+        "omittedSettings"
+      ]
+    }
+  }
+}

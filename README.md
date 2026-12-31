@@ -29,6 +29,9 @@ python3 -m crowpack build my-pack -o my-pack.crowpack
 
 Send `my-pack.crowpack` to your iPad or iPhone with AirDrop or Files, and open it in CrowDraw.
 
+To share only one kind of what is in it, add `--only brushes` to `build` (or `patterns`, `shapes`…). The [part](docs/crowpack-format.md#parts) it makes joins the rest of
+the pack in CrowDraw 2.9.0 or later.
+
 Good places to start:
 
 - [Brush settings](crowpack/brush_fields.md), with what each one does

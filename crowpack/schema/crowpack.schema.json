@@ -97,6 +97,27 @@
       "minLength": 1,
       "description": "Optional 3:2 PNG cover, at least 900 by 600 pixels."
     },
+    "part": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "brushes",
+          "patterns",
+          "palettes",
+          "gradients",
+          "shapes",
+          "stickers",
+          "templates",
+          "looks",
+          "generators",
+          "prompts"
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 10,
+      "uniqueItems": true,
+      "description": "The kinds this file holds, when it is a part of the pack. The build tool writes it."
+    },
     "contents": {
       "type": "object",
       "properties": {
@@ -295,6 +316,10 @@
         "startsAlongStroke": {
           "type": "boolean",
           "description": "Orient the first dab once the stroke direction is known."
+        },
+        "bendsAlongStroke": {
+          "type": "boolean",
+          "description": "Bend each repeat along the stroke. Older versions of CrowDraw lay straight pieces."
         },
         "rotationJitter": {
           "type": "number",
@@ -1442,11 +1467,13 @@
               "let": {
                 "type": "array",
                 "description": "Intermediate values declared as ordered name and formula pairs.",
+                "maxItems": 64,
                 "items": {
                   "type": "array",
                   "prefixItems": [
                     {
                       "type": "string",
+                      "maxLength": 64,
                       "pattern": "^[a-zA-Z_][a-zA-Z0-9_]*$"
                     },
                     {

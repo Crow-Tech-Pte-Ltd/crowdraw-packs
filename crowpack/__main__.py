@@ -6,9 +6,10 @@ from pathlib import Path
 import sys
 import zipfile
 
-from .build import build
+from .build import build, build_part
 from .check import check
 from .formula import vector_table
+from .part import KINDS
 from .preview import preview
 from .starter import new
 
@@ -33,8 +34,9 @@ def main(argv=None):
     checker.add_argument("path", type=Path, metavar="DIR|FILE")
     checker.add_argument("--json", action="store_true", help="Report machine-readable issues.")
     builder = commands.add_parser("build", help="Build a deterministic archive.")
-    builder.add_argument("path", type=Path, metavar="DIR")
+    builder.add_argument("path", type=Path, metavar="DIR|FILE", help="A pack directory. With --only, also a built pack.")
     builder.add_argument("-o", "--output", type=Path, required=True)
+    builder.add_argument("--only", choices=KINDS, metavar="KIND", help=f"Build the part with one kind: {', '.join(KINDS)}.")
     painter = commands.add_parser("preview", help="Render items and a pack contact sheet.")
     painter.add_argument("path", type=Path, metavar="DIR|FILE")
     painter.add_argument("-o", "--output", type=Path, required=True)
@@ -59,7 +61,7 @@ def main(argv=None):
             if not args.json:
                 print(f"{args.path}: valid CrowDraw pack")
         elif args.command == "build":
-            size, sha = build(args.path, args.output, report)
+            size, sha = build_part(args.path, args.output, args.only, report) if args.only else build(args.path, args.output, report)
             print(f"{args.output}  {size:,} bytes  SHA-512 {sha}")
         else:
             print(preview(args.path, args.output, report))

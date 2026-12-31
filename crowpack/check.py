@@ -14,6 +14,7 @@ import numpy as np
 from PIL import Image
 
 from .archive import MIB, Source, safe_path
+from .bend import bends
 from .generator import GeneratorError, prepare
 from .svg import parse_svg
 
@@ -242,6 +243,9 @@ class Checker:
         if not shape and (style != "tint" or frames != 1):
             self.report.error(f"{label}: shapeTexture", "a styled or framed tip needs a PNG")
         repeat = item.get("rotationMode") == "followStroke" and item.get("startsAlongStroke", False)
+        if item.get("bendsAlongStroke") and not bends(item):
+            self.report.warn(f"{label}: bendsAlongStroke", "has no effect: only a tip PNG with rotationMode followStroke bends, without "
+                             "rotationJitter, tiltFlatten, wetMix or pixelSnap")
         for key, kind in (("shapeTexture", "shape"), ("grainTexture", "grain")):
             name = item.get(key)
             if name is None:
@@ -386,6 +390,10 @@ def _check_source(source, report):
                       for part in minimum.split("."))
         if parts < (2, 8, 0):
             report.error("minAppVersion", "format 1 requires CrowDraw 2.8.0 or later")
+        elif "part" in pack and parts < (2, 9, 0):
+            report.error("minAppVersion", "a part of a pack requires CrowDraw 2.9.0 or later")
+    elif "part" in pack and minimum is None:
+        report.error("minAppVersion", "is required in a part of a pack")
     if isinstance(pack.get("licence"), str) and pack["licence"] not in LICENCES:
         report.error("licence", "must be an SPDX licence identifier or CrowDraw-Pack-1.0")
     if isinstance(pack.get("cover"), str) and pack["cover"]:
@@ -399,6 +407,12 @@ def _check_source(source, report):
         if "contents" in pack:
             report.error("contents", "must be of type object")
         return
+    if isinstance(pack.get("part"), list):
+        here = [kind for kind in SCHEMA["properties"]["contents"]["properties"] if contents.get(kind)]
+        if any(kind not in here for kind in pack["part"]) or any(kind not in pack["part"] for kind in here):
+            report.error("part", "must name the kinds in contents, and only those")
+        elif len(set(pack["part"])) != len(pack["part"]):
+            report.error("part", "names a kind twice")
     for kind, rule in SCHEMA["properties"]["contents"]["properties"].items():
         items = contents.get(kind, [])
         if not isinstance(items, list):

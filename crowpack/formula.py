@@ -99,8 +99,12 @@ def _tokens(source):
     yield "end", ""
 
 
+MAX_DEPTH = 64  # brackets, arguments, signs, powers and choices inside one another, as in the app
+
+
 class _Parser:
     def __init__(self, source, names):
+        self.depth = 0
         self.tokens = iter(_tokens(source))
         self.kind, self.value = next(self.tokens)
         self.names = names
@@ -115,14 +119,22 @@ class _Parser:
             raise FormulaError(f"expected {value!r}, found {self.value or 'end of formula'!r}")
         self.take()
 
+    def nested(self, part):
+        self.depth += 1
+        if self.depth > MAX_DEPTH:
+            raise FormulaError(f"nested more than {MAX_DEPTH} deep")
+        tree = part()
+        self.depth -= 1
+        return tree
+
     def expression(self):
         test = self.compare()
         if self.value != "?":
             return test
         self.take()
-        yes = self.expression()
+        yes = self.nested(self.expression)
         self.expect(":")
-        return "if", test, yes, self.expression()
+        return "if", test, yes, self.nested(self.expression)
 
     def chain(self, operand, operators):
         first = operand()
@@ -143,11 +155,11 @@ class _Parser:
 
     def unary(self):
         if self.value in ("+", "-"):
-            return "unary", self.take(), self.unary()
+            return "unary", self.take(), self.nested(self.unary)
         base = self.atom()
         if self.value == "^":
             self.take()
-            return "power", base, self.unary()
+            return "power", base, self.nested(self.unary)
         return base
 
     def atom(self):
@@ -158,7 +170,7 @@ class _Parser:
                 raise FormulaError("number must be finite")
             return "num", number
         if value == "(":
-            tree = self.expression()
+            tree = self.nested(self.expression)
             self.expect(")")
             return tree
         if kind != "name":
@@ -170,10 +182,10 @@ class _Parser:
         if value not in FUNCTIONS:
             raise FormulaError(f"unknown function {value!r}")
         self.take()
-        args = [self.expression()] if self.value != ")" else []
+        args = [self.nested(self.expression)] if self.value != ")" else []
         while self.value == ",":
             self.take()
-            args.append(self.expression())
+            args.append(self.nested(self.expression))
         self.expect(")")
         arity = FUNCTIONS[value][0]
         if len(args) not in (arity if isinstance(arity, tuple) else (arity,)):
@@ -218,10 +230,7 @@ class Formula:
         if not isinstance(source, str) or not source.strip() or len(source) > 2000:
             raise FormulaError("formula must have 1 to 2000 characters")
         parser = _Parser(source, VARIABLES | frozenset(names))
-        try:
-            self.tree = parser.expression()
-        except RecursionError:
-            raise FormulaError("formula nesting is too deep") from None
+        self.tree = parser.expression()
         if parser.kind != "end":
             raise FormulaError(f"unexpected token {parser.value!r}")
 

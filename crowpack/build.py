@@ -13,6 +13,7 @@ from PIL import Image, PngImagePlugin
 
 from .archive import ARCHIVE_LIMIT, Source
 from .check import check
+from .part import split
 
 
 def optimise_png(data, *, colour_tip=False):
@@ -105,3 +106,26 @@ def build(directory, output, report=None):
         return length, digest.hexdigest()
     finally:
         path.unlink(missing_ok=True)
+
+
+def build_part(pack, output, kind, report=None):
+    """Write only the items of one kind, from a pack's source or from the pack once it is built.
+
+    Both give the same bytes. Returns the part's byte count and SHA-512.
+    """
+    pack, output = Path(pack), Path(output)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=".crowpack-", dir=output.parent) as folder:
+        whole, part = pack, Path(folder, "part")
+        if pack.is_dir():
+            whole = Path(folder, "whole")
+            build(pack, whole, report)
+        elif output.exists() and output.samefile(pack):
+            raise ValueError("output would overwrite the pack")
+        data = split(whole, kind)
+        part.write_bytes(data)
+        built = check(part)
+        if not built.ok:
+            raise ValueError("built part has validation errors: " + "; ".join(issue.message for issue in built.issues))
+        part.replace(output)
+    return len(data), hashlib.sha512(data).hexdigest()

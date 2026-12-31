@@ -211,6 +211,12 @@ class ManifestTests(PackCase):
         tip[34:54, 42:55] = 255
         Image.fromarray(tip).save(self.root/"tip.png")
         self.expect("does not match this repeat distance", level="warning")
+        item.update(spacing=1, bendsAlongStroke=True)
+        self.save()
+        self.assertFalse([i for i in check(self.root).issues if "bendsAlongStroke" in str(i)])
+        item["rotationJitter"] = .1
+        self.expect("bendsAlongStroke has no effect", level="warning")
+        del item["rotationJitter"]
         self.png("unused.png")
         self.expect("unused.png file is unused", level="warning")
         self.manifest["cover"] = self.png("big.png", size=(3900, 2600))
@@ -372,6 +378,15 @@ class ManifestTests(PackCase):
                     path[key] = old
         path.update(repeat="20", points="5000")
         self.expect("60,000 points")
+
+
+    def test_a_path_has_at_most_64_names(self):
+        path = {"points": "2", "x": "t", "y": "a0", "let": [[f"a{k}", "t"] for k in range(64)]}
+        self.item("generators", controls=[], paths=[path])
+        self.save()
+        self.assertTrue(check(self.root).ok)
+        path["let"].append(["a64", "t"])
+        self.expect("0 to 64 entries")
 
     def test_schema_file_matches_reference(self):
         from crowpack.check import SCHEMA as BUNDLED

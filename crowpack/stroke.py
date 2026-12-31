@@ -7,6 +7,7 @@ import math
 import numpy as np
 from PIL import Image, ImageColor
 
+from . import bend
 from .schema_source import BRUSH
 
 
@@ -107,6 +108,12 @@ def _taper(settings, diameter, pencil):
 
 def stamps(brush, path, diameter, colour, *, seed=17, pencil=True, frames=1):
     """Yield dabs for a path of x, y and optional pressure, altitude, azimuth, speed and roll."""
+    for dab, _, _ in _dabs(brush, path, diameter, colour, seed=seed, pencil=pencil, frames=frames):
+        yield dab
+
+
+def _dabs(brush, path, diameter, colour, *, seed, pencil, frames):
+    """Dabs, each with its distance along the stroke and how far it lies to the side."""
     b = {**DEFAULTS, **brush}
     imported = b.get("importedDynamics", {})
     path = np.asarray(path, dtype=float)
@@ -227,7 +234,7 @@ def stamps(brush, path, diameter, colour, *, seed=17, pencil=True, frames=1):
             else:
                 frame = frame_index % frames
             frame_index += 1
-            yield px, py, sx * fx, sy * fy, rotation + spin, min(1, max(0, alpha)), hardness, ink, offset, frame
+            yield (px, py, sx * fx, sy * fy, rotation + spin, min(1, max(0, alpha)), hardness, ink, offset, frame), distance + along, across
         step = b["spacing"] * max(0.5, dab) * (1 + imported.get("speedSpacing", 0) * velocity)
         distance += max(0.5, step) * (max(0.1, 1 + b["spacingJitter"] * rng.signed()) if b["spacingJitter"] else 1)
 
@@ -312,6 +319,38 @@ def _edge(alpha, rgb, b, diameter, colour):
     return alpha, edge_ink * border[..., None] + fill * (alpha - border)[..., None]
 
 
+def _paint_bent(b, path, diameter, colour, seed, pencil, frames, size, paint):
+    """Lays a trim that bends along the stroke, slice by slice."""
+    path = np.asarray(path, dtype=float)
+    if len(path) == 0:
+        return
+    marks = list(_dabs(b, path, diameter, colour, seed=seed, pencil=pencil, frames=frames))
+    line = spline(path[:, :2])
+    arc = np.r_[0, np.cumsum(np.hypot(*np.diff(line, axis=0).T))]
+    angle, roundness = math.radians(b["shapeAngle"]), b["roundness"]
+    c, s = math.cos(angle), math.sin(angle)
+    along, across = abs(c) + abs(s) * roundness, abs(s) + abs(c) * roundness
+    dabs = [(at, abs(dab[2])) for dab, at, _ in marks]
+    trim = bend.Bend(line, arc, diameter, max(max(d for _, d in dabs), 1.2), (along, across))
+    for k, first, second, where, sizes in trim.slices(dabs, along):
+        dab, _, side = marks[k]
+        if dab[5] <= 0 or max(sizes) <= 0:
+            continue
+        if side:
+            first, second = ((p + side * np.array([-math.sin(a), math.cos(a)]), a, np.maximum(0, r + [side, -side])) for p, a, r in (first, second))
+        found = bend.pixels(first, second, sizes, *size)
+        if found is None:
+            continue
+        box, owned, t, off = found
+        radius = np.maximum((sizes[0] + (sizes[1] - sizes[0]) * t) / 2, 0.5)
+        x = (where[0] + (where[1] - where[0]) * t) * radius
+        lx, ly = (x*c + off*s) * math.copysign(1, dab[2]), (off*c - x*s) * math.copysign(1, dab[3])
+        hx, hy = radius, np.maximum(radius * roundness, 0.5)
+        inside = owned & (np.abs(lx) <= hx + 0.5) & (np.abs(ly) <= hy + 0.5)
+        yy, xx = np.ogrid[box]
+        paint(box, xx + 0.5, yy + 0.5, lx, ly, hx, hy, dab[5:], inside * np.clip(radius * across - np.abs(off) + 0.5, 0, 1))
+
+
 def render(brush, *, size=(1200, 300), path=None, diameter=None, colour="#172E40",
            shape=None, grain=None, seed=17, pencil=True):
     """Render a brush to RGBA. Supply Pillow images for its tip and grain."""
@@ -334,24 +373,12 @@ def render(brush, *, size=(1200, 300), path=None, diameter=None, colour="#172E40
         grains, grain_width = _texture(grain)
         tile = grain.width * b["grainScale"]
 
-    for x, y, sx, sy, rotation, opacity, hardness, ink, offset, frame in stamps(
-            brush, path, diameter, colour, seed=seed, pencil=pencil, frames=frames):
-        if opacity <= 0 or sx == 0 or sy == 0:
-            continue
-        c, s = math.cos(rotation), math.sin(rotation)
-        hx, hy = max(0.5, abs(sx) / 2), max(0.5, abs(sy) / 2)
-        ex, ey = hx * abs(c) + hy * abs(s) + 1, hx * abs(s) + hy * abs(c) + 1
-        x0, y0 = max(0, math.floor(x - ex)), max(0, math.floor(y - ey))
-        x1, y1 = min(w, math.ceil(x + ex)), min(h, math.ceil(y + ey))
-        if x0 >= x1 or y0 >= y1:
-            continue
-        yy, xx = np.ogrid[y0:y1, x0:x1]
-        xx, yy = xx.astype(np.float32) + 0.5, yy.astype(np.float32) + 0.5
-        dx, dy = xx - x, yy - y
-        lx = (dx*c + dy*s) * (1 if sx > 0 else -1)
-        ly = (dy*c - dx*s) * (1 if sy > 0 else -1)
+    def paint(box, xx, yy, lx, ly, hx, hy, mark, inside=None):
+        """Lays one mark into `box`. `lx`, `ly`: its pixels from its centre along its own axes."""
+        opacity, hardness, ink, offset, frame = mark
         u, v = lx / hx, ly / hy
-        aa = 0.0001 if b["pixelSnap"] else 1 / min(hx, hy)
+        wide, narrow = (float(np.max(f(hx, hy))) for f in (np.maximum, np.minimum))
+        aa = 0.0001 if b["pixelSnap"] else 1 / narrow
 
         if shape is None:
             d = np.maximum(np.abs(u), np.abs(v)) if b["tip"] == "square" else np.hypot(u, v)
@@ -360,9 +387,10 @@ def render(brush, *, size=(1200, 300), path=None, diameter=None, colour="#172E40
                 hardness = min(hardness, 0.999)
                 a = np.minimum(a, 1 - _smooth((d - hardness) / (1 - hardness)))
         else:
-            level = math.log2(max(1, native / (2 * max(hx, hy))))
+            level = math.log2(max(1, native / (2 * wide)))
             sampled = _sample(tips, frame, level, u*0.5 + 0.5, v*0.5 + 0.5)
-            inside = (np.abs(u) <= 1) & (np.abs(v) <= 1)
+            if inside is None:
+                inside = (np.abs(u) <= 1) & (np.abs(v) <= 1)
             if style == "colour":
                 a = sampled[..., 3]
                 ink = np.divide(sampled[..., :3], a[..., None], out=np.zeros_like(sampled[..., :3]),
@@ -375,7 +403,7 @@ def render(brush, *, size=(1200, 300), path=None, diameter=None, colour="#172E40
                     light = 2 * sampled[..., 1] / np.maximum(a, 0.001)
                     bleach = np.clip(light - 1, 0, 1)[..., None]
                     ink = np.asarray(ink) * np.clip(light, 0, 1)[..., None] * (1 - bleach) + bleach
-            gain = 1.8 - 0.8 * _ease((2 * min(hx, hy) - 3) / 13)
+            gain = 1.8 - 0.8 * _ease((2 * narrow - 3) / 13)
             a = np.minimum(1, a * gain) * inside
             if b["pixelSnap"]:
                 a = a >= 0.5
@@ -386,7 +414,7 @@ def render(brush, *, size=(1200, 300), path=None, diameter=None, colour="#172E40
                 step = max(tile, 1)
                 gu, gv = xx / step, yy / step
             elif b["grainFollowsSize"]:
-                step = 2 * max(hx, hy) * max(0.01, b["grainScale"])
+                step = 2 * wide * max(0.01, b["grainScale"])
                 gu, gv = lx / step + offset[0] / 512, ly / step + offset[1] / 512
             else:
                 step = max(tile, 1)
@@ -400,16 +428,33 @@ def render(brush, *, size=(1200, 300), path=None, diameter=None, colour="#172E40
             else:
                 a *= 1 - depth * (1 - g)
 
-        destination = alpha[y0:y1, x0:x1]
-        paint = rgb[y0:y1, x0:x1]
+        destination, painted = alpha[box], rgb[box]
         if b["accumulation"] == "max" and style != "colour":
-            np.maximum(paint, a[..., None] * ink, out=paint)
+            np.maximum(painted, a[..., None] * ink, out=painted)
             np.maximum(destination, a, out=destination)
         else:
-            paint *= (1 - a[..., None])
-            paint += a[..., None] * ink
+            painted *= (1 - a[..., None])
+            painted += a[..., None] * ink
             destination *= 1 - a
             destination += a
+
+    if bend.bends(b):
+        _paint_bent(b, path, diameter, colour, seed, pencil, frames, (w, h), paint)
+    else:
+        for x, y, sx, sy, rotation, *mark in stamps(brush, path, diameter, colour, seed=seed, pencil=pencil, frames=frames):
+            if mark[0] <= 0 or sx == 0 or sy == 0:
+                continue
+            c, s = math.cos(rotation), math.sin(rotation)
+            hx, hy = max(0.5, abs(sx) / 2), max(0.5, abs(sy) / 2)
+            ex, ey = hx * abs(c) + hy * abs(s) + 1, hx * abs(s) + hy * abs(c) + 1
+            x0, y0 = max(0, math.floor(x - ex)), max(0, math.floor(y - ey))
+            x1, y1 = min(w, math.ceil(x + ex)), min(h, math.ceil(y + ey))
+            if x0 >= x1 or y0 >= y1:
+                continue
+            yy, xx = np.ogrid[y0:y1, x0:x1]
+            xx, yy = xx.astype(np.float32) + 0.5, yy.astype(np.float32) + 0.5
+            dx, dy = xx - x, yy - y
+            paint(np.s_[y0:y1, x0:x1], xx, yy, (dx*c + dy*s) * (1 if sx > 0 else -1), (dy*c - dx*s) * (1 if sy > 0 else -1), hx, hy, mark)
 
     if b.get("edgeWidth", 0) and not b["wetMix"]:
         alpha, rgb = _edge(alpha, rgb, b, diameter, colour)

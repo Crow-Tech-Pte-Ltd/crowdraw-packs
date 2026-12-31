@@ -4,6 +4,7 @@ import unittest
 import numpy as np
 from PIL import Image
 
+from crowpack.bend import bends
 from crowpack.stroke import render, spline, stamps
 
 
@@ -93,3 +94,32 @@ class StrokeTests(unittest.TestCase):
         outline = render({**BASE, "edgeWidth": .15, "edgeInterior": "clear"}, **args)
         self.assertEqual(outline.getpixel((40, 40))[3], 0)
         self.assertGreater(alpha(outline).sum(), 0)
+
+    def test_bending_trim_joins_without_gaps_or_overlaps(self):
+        brush = {"pressureSize": 0, "rotationMode": "followStroke", "startsAlongStroke": True, "shapeTexture": "tip.png",
+                 "spacing": 1, "flow": .5, "bendsAlongStroke": True}
+        self.assertTrue(bends(brush))
+        for change in ({"rotationMode": "random"}, {"rotationJitter": .2}, {"wetMix": True}, {"shapeTexture": None}, {"bendsAlongStroke": False}):
+            self.assertFalse(bends({**brush, **change}))
+        turn = np.linspace(-1.9, 1.9, 60)
+        path = np.column_stack((150 + 90*np.sin(turn), 150 - 90*np.cos(turn)))
+        args = dict(size=(300, 300), path=path, diameter=50, shape=Image.new("L", (32, 32), 255))
+        yy, xx = np.mgrid[0:300, 0:300] + .5
+        inside = (np.abs(np.hypot(xx - 150, yy - 150) - 90) < 22) & (np.abs(np.arctan2(xx - 150, 150 - yy)) < 1.3)
+        self.assertEqual(set(np.unique(alpha(render(brush, **args))[inside])), {128})
+        straight = alpha(render({**brush, "bendsAlongStroke": False}, **args))[inside]
+        self.assertLess(straight.min(), 128)
+        self.assertGreater(straight.max(), 128)
+
+    def test_bending_trim_mitres_a_corner_and_survives_a_tap(self):
+        brush = {"pressureSize": 0, "rotationMode": "followStroke", "shapeTexture": "tip.png", "spacing": .5, "accumulation": "max",
+                 "bendsAlongStroke": True}
+        shape = Image.new("L", (32, 32), 255)
+        ends = np.array([(40, 60), (180, 60), (180, 200)], dtype=float)
+        path = np.concatenate([np.linspace(a, b, 40, endpoint=False) for a, b in zip(ends, ends[1:])] + [ends[-1:]])
+        corner = alpha(render(brush, size=(260, 240), path=path, diameter=60, shape=shape))
+        self.assertEqual(corner[62:86, 60:206].min(), 255)
+        self.assertEqual(corner[92:, :146].max(), 0)
+        tap = alpha(render(brush, size=(100, 100), path=[(50, 50)], diameter=40, shape=shape))
+        self.assertEqual(tap[34:66, 34:66].min(), 255)
+        self.assertEqual(tap[:, 74:].max(), 0)

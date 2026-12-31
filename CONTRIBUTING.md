@@ -14,6 +14,8 @@ A check runs on every pull request and shows the previews. A person at Crow Tech
 - Content fit for all ages.
 - An id that starts with a publisher name you'll keep using. `crowdraw.` is reserved for Crow Tech.
 
+Submit the whole pack. If it has more than one kind of item, we publish each kind on its own as well, so people can get only your brushes, for example.
+
 ## Updating
 
 Raise `version` in `pack.json` and open another pull request. Keep the ids of the pack and its items: people's favourites and edits depend on them.

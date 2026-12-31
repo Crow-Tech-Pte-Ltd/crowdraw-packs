@@ -20,6 +20,7 @@ The edge defaults apply when edgeWidth is greater than zero.
 | `shapeAngle` | -360 to 360 | 0 | Base tip angle in degrees. |
 | `rotationMode` | fixed / followStroke / azimuth / random | "fixed" | Set the orientation from the canvas, stroke, Pencil or random angle. |
 | `startsAlongStroke` | Boolean | Omitted | Orient the first dab once the stroke direction is known. |
+| `bendsAlongStroke` | Boolean | Omitted | Bend each repeat along the stroke. Older versions of CrowDraw lay straight pieces. |
 | `rotationJitter` | 0 to 1 | 0 | Random rotation up to 180 degrees either way at full strength. |
 | `shapeInvert` | Boolean | false | Invert the coverage of a textured tip. |
 | `randomFlip` | Boolean | false | Randomly mirror the tip on each axis. |

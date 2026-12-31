@@ -76,6 +76,12 @@ class FormulaTests(unittest.TestCase):
             with self.subTest(source=source[:80]), self.assertRaises(FormulaError):
                 Formula(source)
 
+    def test_nesting_stops_where_the_app_stops(self):
+        for made in (lambda n: "("*n + "1" + ")"*n, lambda n: "-"*n + "1", lambda n: "abs("*n + "1" + ")"*n, lambda n: "2^"*n + "1"):
+            Formula(made(64))
+            with self.assertRaisesRegex(FormulaError, "64 deep"):
+                Formula(made(65))
+
     def test_generator_point_scope_and_path_breaks(self):
         generator = {"controls": [{"id": "copies", "name": "Copies", "min": 1, "max": 8, "default": 3}],
                      "paths": [{"repeat": "copies", "points": "4", "closed": True, "when": "i != 1",

@@ -89,6 +89,11 @@ Brush Studio and in exported `.crowbrush` files.
 - **Grains** are greyscale tiles that repeat without a seam. White lets paint through.
 - A tip that repeats along a line (stitches, chains, lace) uses `rotationMode: "followStroke"`,
   `startsAlongStroke: true`, `pressureSize: 0`, and a `spacing` equal to its repeat ÷ tip width.
+- `bendsAlongStroke: true` bends such a tip along the stroke: rails stay smooth, repeats keep their length along the middle, and
+  a corner is mitred. Set it on every trim that runs on without a break (stitching, zips, ribbon, lace, knit, piping, borders). Leave it out where
+  each repeat is a thing of its own (buttons, beads, leaves, chain links). It needs a tip and `rotationMode: "followStroke"`, and does nothing with
+  `rotationJitter`, `tiltFlatten`, `wetMix` or `pixelSnap`. CrowDraw 2.8.0 doesn't know it and lays straight pieces, so `minAppVersion` can stay
+  `2.8.0`.
 
 ## Patterns
 
@@ -133,7 +138,7 @@ with neither is empty. `opacity` 0 to 1, `blend` a CrowDraw blend mode name, `lo
 `vector` (keep the SVG editable). The last unlocked layer is the active one. `width` and `height` are 16 to 16,384 px, `dpi`
 is 264 if left out.
 
-Fills and automatic selection use the `reference` layer's lines instead of the active layer's. Set it for line art people colour in, not for
+Fills and the magic wand use the `reference` layer's lines instead of the active layer's. Set it for line art people colour in, not for
 a guide they draw over: fills would then ignore their own lines.
 
 ## Looks
@@ -212,7 +217,8 @@ Formulas have `+ - * / % ^`, brackets, comparisons (`< <= > >= == !=`, 1 or 0), 
 
 `^` binds tighter than a leading minus and to the right: `-2 ^ 2` is -4. All comparisons have the same precedence, below `+` and `-`, and
 read from left to right. `%` keeps the sign of its left side (`-5 % 3` is -2), `mod(-5, 3)` is 1, `round(-2.5)` is -3 and `mix(a, b, u)` is
-`a + (b - a) * u`. A formula is at most 2,000 characters.
+`a + (b - a) * u`. A formula is at most 2,000 characters
+and 64 levels deep: brackets, function arguments, signs, powers and choices inside one another each count as one.
 
 `repeat` can use the controls and constants. `points` can also use `i`, `n` and the names in `let` (up to 64). `repeat` may be 0. A filled path has no
 outline. The first `seed` is 0. A drawing becomes at most 2,000 objects: more than 60 copies of a path are joined, one object for each line
@@ -229,6 +235,27 @@ with `u * u * (3 - 2 * u)`. `noise(x, y)` does the same over four corners, whose
 `contents.prompts[]`: `{ "id", "name", "text", "aspect": "portrait" }`. Text up to 160 characters. They join the Drawing
 idea card. `aspect` is `square`, `portrait` or `landscape`.
 
+## Parts
+
+A pack with two or more kinds of items can also be had in parts. A part is all of its items of one kind, for someone who wants
+only its brushes, for example. `python3 -m crowpack build garden --only brushes -o garden-brushes.crowpack` makes one, from a
+pack's folder or from the built pack.
+
+A part is an ordinary `.crowpack` with the pack's own `id`, `version`, name, author, licence and cover, and only what it holds:
+
+```json
+{ "id": "yourname.garden-inks", "version": "1.0.0", "minAppVersion": "2.9.0", "part": ["brushes"], "contents": { "brushes": [] } }
+```
+
+- `part` names the kinds in `contents`, and only those. The tool writes it. A whole pack doesn't have it.
+- `minAppVersion` is at least `2.9.0`. CrowDraw 2.8.0 doesn't know parts: it would put one in place of the whole pack, so this
+  makes it ask for an update instead. The whole pack works in 2.8.0 as before.
+- A part holds the files its items use, byte for byte as they are in the whole pack. The same pack gives the same part every time.
+
+Parts of a pack join into one installed pack. A part replaces the items of its own kinds and leaves the rest, so opening one over
+the whole pack loses nothing. A whole pack replaces everything. Parts of different versions can meet when they come from files. The pack then counts
+as the oldest of them until the others are updated. A file older than anything that is installed of its pack is refused.
+
 ## The catalogue
 
 CrowDraw's own library is a static site at `https://packs.crow.sg/v1/`.
@@ -237,6 +264,7 @@ CrowDraw's own library is a static site at `https://packs.crow.sg/v1/`.
   byte what was signed. The app refuses a catalogue it can't verify and keeps the last good one.
 - `catalogue.json`: the same JSON without the signature line, for websites.
 - `packs/<id>/<version>/pack.zip`: the `.crowpack`. Published versions never change.
+- `packs/<id>/<version>/parts/<kind>.zip`: its items of one kind, for packs with two or more kinds.
 - `packs/<id>/<version>/cover.webp` and `previews/<kind>/<item id>.webp`.
 
 ```json
@@ -247,7 +275,8 @@ CrowDraw's own library is a static site at `https://packs.crow.sg/v1/`.
     "author": { "name": "Crow Tech" }, "licence": "CrowDraw-Pack-1.0", "category": "fashion", "tags": ["stitch"],
     "minAppVersion": "2.8.0", "added": "2026-12-31", "updated": "2026-12-31", "featured": true,
     "bytes": 812345, "sha512": "…",
-    "items": { "brushes": [["running-stitch", "Running stitch"]] }
+    "items": { "brushes": [["running-stitch", "Running stitch"]], "palettes": [["threads", "Threads", "#1F3B2D #3F6B4A"]] },
+    "parts": { "brushes": { "bytes": 790123, "sha512": "…" }, "palettes": { "bytes": 41234, "sha512": "…" } }
   }]
 }
 ```
@@ -255,5 +284,7 @@ CrowDraw's own library is a static site at `https://packs.crow.sg/v1/`.
 Each entry in `items` is `[id, name]`. Palettes, gradients and prompts have no preview picture and carry a third string to draw
 them from: a palette's colours (`"#1F3B2D #3F6B4A"`), a gradient's stops (`"0 #1B1836 0.55 #C4574A 1 #F8E4B8"`) or a
 prompt's text. Readers ignore further elements.
+
+`parts` has the size and SHA-512 of each part. A pack of one kind doesn't have it, and readers from before 2.9.0 ignore it.
 
 The app checks the size and SHA-512 of every download before it opens the pack.
